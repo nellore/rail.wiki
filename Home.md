@@ -1,2 +1,2 @@
 Some relevant pages:
-* [Running Rail-RNA experiments on AWS]
+* [[Running Rail-RNA experiments on AWS]]
