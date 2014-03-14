@@ -29,4 +29,5 @@ I recommend you also install `s3cmd`:
 ## Make sure a reference archive is in place
 
 * *If a reference archive for your species doesn't already exist*, use `$RAIL_HOME/package/package_igenomes.sh` to create one
-* *If the reference archive isn't yet in S3*, use `s3cmd` to 
+* *If the reference archive isn't yet in S3*, use `s3cmd put` to upload it.  Use `s3cmd put --acl-public` to make it readable by everyone
+* *If the reference archive is or probably is in S3*, use `s3cmd ls` to confirm it's there
