@@ -30,7 +30,7 @@ Rail-RNA is a spliced alignment program: it performs intron-aware alignment of R
 
     * `introns_and_indels/insertions.<sample name>.bed`: "chromLeft refers to the last genomic base before the insertion."
 
-You can suppress any output type depending on your analysis goals, substantially reducing output size across many samples as well as the time Rail-RNA takes to run from end to end; see `--deliverables` under Reference below. Indeed, since many RNA-seq analysis goals (e.g., differential expression) are achievable with just coverage information, it may not be necessary for you to write and release a set of unwieldy BAM files.
+  You can suppress any output type depending on your analysis goals, substantially reducing output size across many samples as well as the time Rail-RNA takes to run from end to end; see `--deliverables` under Reference below. Indeed, since many RNA-seq analysis goals (e.g., differential expression) are achievable with just coverage information, it may not be necessary for you to write and release a set of unwieldy BAM files.
 
 * Rail-RNA is designed to scale well with respect to computer cluster size and input data volume. It uses the [MapReduce](http://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf) programming model to achieve this: it divides the alignment problem up into a sequence of alternating parallelizable aggregation and computation steps, where each is performed by a different Python script operating on a different input stream. (We use [PyPy](http://pypy.org/) to improve performance.) For a single sample on single machine, it's about as fast as TopHat 2 on 8 processing cores, but it's about twice as fast as TopHat 2 on 32 cores. Rail-RNA also
 
