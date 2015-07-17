@@ -2,7 +2,7 @@ Hyperlink contents
 
 ## How to use this document effectively
 
-[Find](https://www.ipfw.edu/offices/celt/celt-library/using-your-browsers-find-feature.html) is your friend. In most web browsers, this feature is accessible with `Command+F` on your Mac and `CTRL+F` on your Linux box. Search for a keyword or a command-line parameter, and you'll be taken there sooner than your eyes could find it.
+[Find](https://www.ipfw.edu/offices/celt/celt-library/using-your-browsers-find-feature.html) is your friend. In most web browsers, this feature is accessible with `Command+F` on your Mac and `CTRL+F` on your Linux box. Search for a keyword or a command-line parameter, and you'll be guided to matches sooner than your eyes could find them.
 
 ## What is Rail-RNA?
 
