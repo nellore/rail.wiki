@@ -58,14 +58,25 @@ Make sure you have a recent (>= 2009) Mac OS or Linux box, and download the late
 The file you download will be in the format `install-rail-rna-V`, where V is the version you downloaded. In a Unix shell (which you open by running the `Terminal` app), navigate to the directory in which you downloaded the installer. This typically means entering `cd ~/Downloads`. Now enter `chmod +x install-rail-rna-V` to make the installer executable. Installation options may now be viewed by entering `./install-rail-rna-V`. They include
 
 * `-i/--install-dir <dir>`: This is the directory in which Rail-RNA should be installed. The default is "/usr/local/raildotbio" if you install for all users, and "~/raildotbio" if you install for just the current user.
+
 * `-n/--no-dependencies`: This installs Rail-RNA without any of its dependencies. Rail-RNA wraps [Bowtie 1](http://bowtie-bio.sourceforge.net/), [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/), [SAMTools](https://samtools.github.io/), [bedGraphToBigWig](http://hgdownload.cse.ucsc.edu/admin/exe/), the [AWS CLI](http://aws.amazon.com/cli/) (in `elastic` mode, to use Rail-RNA on Amazon Elastic MapReduce), and [IPython Parallel](http://ipython.org/ipython-doc/dev/parallel/) (in `parallel` mode, for using Rail-RNA on more than one machine in various distributed computing environments). You can avoid installing them, and Rail-RNA will then look for the appropriate dependencies, but this is not recommended.
+
 * `-p/--prep-dependencies`: This installs Rail-RNA with only dependencies required for its preprocess job flow. The option isn't that useful: Rail-RNA invokes it in a bootstrap script in `elastic` mode for job flows that preprocess input data. This avoids its having to install unnecessary dependencies on cloud computing clusters. The option is overrided by `--no-dependencies`.
+
 * `-y/--yes`: Ordinarily, the user is asked several questions during installation. Invoking this option answers "yes" to all such questions, which means Rail-RNA is installed for all users, the default installation directory `/usr/local/raildotbio` is overwritten if it already exists, which means you upgrade, and the AWS CLI and IPython Parallel are installed if you don't have them already.
+
 * `-s/--symlink-dependencies` You may have already installed versions of Rail's dependencies besides the AWS CLI and IPython Parallel, like SAMTools. By default, Rail-RNA does not change your system's default executables for these dependencies, and you can go on using this software the way you always did. However, if you are installing on a new system for all users and would like to expose Rail-RNA's dependencies, invoke this option to place symlinks to dependencies in /usr/local/bin.
+
 * `--curl <exe>`: The installer downloads with [cURL](http://curl.haxx.se/docs/manpage.html), which tends to come with Linux distributions and Mac OS. It's rarely necessary to specify the path to cURL directly, but that's what this option is for.
-```
-. You can install Rail-RNA for all users or just for the current user. If you have root access and would like to install for all users, enter
+
+You can install Rail-RNA for all users or just for the current user. If you have root access and would like to install for all users, enter
 ```
 sudo ./install-rail-rna-V
 ```
-, enter your password, and proceed. Leave out the `sudo` to install for just you.
+, enter your password, and proceed. To install for just you, enter
+```
+./install-rail-rna-V
+```
+Follow the prompts. Rail-RNA has several dependencies: [Bowtie 1](http://bowtie-bio.sourceforge.net/), [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/), [SAMTools](https://samtools.github.io/), and [bedGraphToBigWig](http://hgdownload.cse.ucsc.edu/admin/exe/) are the critical ones, and they are installed especially for Rail in `~/raildotbio` (single-user install) or `/usr/local/raildotbio` (all-user install) by default. (`-d` may be used to specify a different destination directory, as described above). You may have some of the critical dependencies already, but the installer will copy specific versions to the destination directory anyway to ensure reproducibility of results across installations of a given version of Rail-RNA.
+
+FYI: the installer is nothing but a ZIP archive. When it is executed by Python while it's still compressed, the installer is run. If you unpack the archive first and then execute the directory containing `__main__.py`, Rail-RNA is run, and it will complain if it can't find dependencies. If you're a Python developer who needs to write a custom installer because your software is difficult to package with something like `pip`, you might want to try this approach. A helpful starting point is [this page](https://blogs.gnome.org/jamesh/2012/05/21/python-zip-files/).
