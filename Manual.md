@@ -79,7 +79,25 @@ sudo ./install-rail-rna-V
 ```
 ./install-rail-rna-V
 ```
-Follow the prompts. Rail-RNA has several dependencies: [Bowtie 1](http://bowtie-bio.sourceforge.net/), [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/), [SAMTools](https://samtools.github.io/), and [bedGraphToBigWig](http://hgdownload.cse.ucsc.edu/admin/exe/) are the critical ones, and they are installed especially for Rail in `~/raildotbio` (single-user install) or `/usr/local/raildotbio` (all-user install) by default. (`-d` may be used to specify a different destination directory, as described above). You may have some of the critical dependencies already, but the installer will copy specific versions to the destination directory anyway to ensure reproducibility of results across installations of a given version of Rail-RNA. Optional dependencies are the [AWS CLI](http://aws.amazon.com/cli/), which you'll need to Rail-RNA on Amazon Elastic MapReduce, and [IPython Parallel](http://ipython.org/ipython-doc/dev/parallel/), which you'll need to run Rail-RNA over a conventional computer cluster. The installer will check to see if the optional dependencies are already present. If they're not, it will ask you if you want to install them.
+Follow the prompts. Rail-RNA has several dependencies: [Bowtie 1](http://bowtie-bio.sourceforge.net/), [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/), [SAMTools](https://samtools.github.io/), and [bedGraphToBigWig](http://hgdownload.cse.ucsc.edu/admin/exe/) are the critical ones, and they are installed especially for Rail in `~/raildotbio` (single-user install) or `/usr/local/raildotbio` (all-user install) by default. (`-d` may be used to specify a different destination directory, as described above). You may have some of the critical dependencies already, but the installer will copy specific versions to the destination directory anyway to ensure reproducibility of results across installations of a given version of Rail-RNA. Don't worry: nothing happens to your original configuration, and the default versions of the dependencies you already have remain default---that is, unless you invoke the `-s` parameter described above. Optional dependencies are the [AWS CLI](http://aws.amazon.com/cli/), which you'll need to Rail-RNA on Amazon Elastic MapReduce, and [IPython Parallel](http://ipython.org/ipython-doc/dev/parallel/), which you'll need to run Rail-RNA over a conventional computer cluster. The installer will check to see if the optional dependencies are already present. If they're not, it will ask you if you want to install them.
+
+The output of a full installation for all users looks like this.
+```
+dhcp-pool-133:Downloads verve$ sudo ./install_rail-rna-0.1.8b 
+∀ Rail-RNA v0.1.8b Installer
+Rail-RNA can be installed for all users or just the current user.
+    * Install for all users? [y/n]: y
+Installed Rail-RNA.
+IPython is not installed but required for Rail-RNA to work in its "parallel" mode.
+    * Install IPython now? [y/n]: y
+AWS CLI is not installed but required for Rail-RNA to work in its "elastic" mode, on Amazon Elastic MapReduce.
+    * Install AWS CLI now? [y/n]: y
+Installation log may be found at /usr/local/raildotbio/rail-rna_installer.log.
+Configure the AWS CLI by running "aws configure". Afterwards, run "aws emr create-default-roles"
+to use default IAM roles on Amazon Elastic MapReduce. To learn more about IAM roles, visit http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html .
+Start using Rail by entering "rail-rna".
+```
+If you plan to use Rail-RNA in its `elastic` mode, on Amazon Elastic MapReduce, you must additionally perform the steps in the following section.
 
 ### Setting up Rail-RNA for use with Amazon Elastic MapReduce
 
