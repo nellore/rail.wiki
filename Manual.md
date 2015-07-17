@@ -98,7 +98,8 @@ Installation log may be found at
 /usr/local/raildotbio/rail-rna_installer.log. Configure the
 AWS CLI by running "aws configure". Afterwards, run
 "aws emr create-default-roles" to use default IAM roles on Amazon
-Elastic MapReduce. To learn more about IAM roles, visit http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html .
+Elastic MapReduce. To learn more about IAM roles, visit
+http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html .
 Start using Rail by entering "rail-rna".
 ```
 If you plan to use Rail-RNA in its `elastic` mode, on Amazon Elastic MapReduce, you must additionally perform the steps in the following section.
