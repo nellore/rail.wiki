@@ -91,7 +91,11 @@ aws configure
 ```
 in the shell. You will be prompted to enter your Access Key ID, your Secret Access Key, and your default region. `us-east-1` is the standard region for US customers, and it spans data centers on the East and West Coasts. However, if you or your input data live elsewhere, you may want to default to one of the other regions listed [here](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html). For example, we find that Rail is fastest at downloading and preprocessing data hosted by the [European Nucleotide Archive](http://www.ebi.ac.uk/ena) in the `eu-west-1` region, which is in Ireland.
 
-
+You must also set up [IAM](http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html) roles for use with Elastic MapReduce. A discussion of IAM roles for Elastic MapReduce is available [here](http://docs.aws.amazon.com/ElasticMapReduce/latest/DeveloperGuide/emr-iam-roles.html). IAM is the way AWS securely gives users and services permission to access resources. The default set of permissions tends to work fine; if they don't for you, then you probably know enough about IAM to set up roles for Elastic MapReduce yourself. The typical way to get setting up roles over with is by entering
+```
+aws emr create-default-roles
+```
+, but it's possible you're managing a lab whose members are IAM users attached to your AWS account, and you've already given them permissions. In this case, you will need to make sure your lab members have the `iam:GetInstanceProfile`, `iam:GetRole`, and `iam:PassRole` permissions. We also recommend you give them the `iam:ListRoles` permission; otherwise, they won't be able clone clusters on Elastic MapReduce, which is sometimes useful if their job flows fail because of their bid prices on the [spot market]() were too low, and they want to restart job flows easily. With the appropriate permissions, lab members can install Rail-RNA and configure the AWS CLI as described above. This includes their running `aws emr create-default-roles`, which will retrieve the default roles you created for them. Learn about working with IAM users [here](http://docs.aws.amazon.com/IAM/latest/UserGuide/Using_WorkingWithGroupsAndUsers.html). Working with IAM roles can be tricky, and if you find yourself having trouble, ask for help in our [Gitter](https://gitter.im/nellore/rail).
 
 ### FYI
 
