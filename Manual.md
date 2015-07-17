@@ -123,3 +123,51 @@ aws emr create-default-roles
 ### FYI
 
 The installer is nothing but a ZIP archive. When it is executed by Python while it's still compressed, the installer is run. If you unpack the archive first and then execute the directory containing `__main__.py`, Rail-RNA is run, and it will complain if it can't find dependencies. If you're a Python developer who needs to write a custom installer because your software is difficult to package with something like `pip`, you might want to try this approach. A helpful starting point is [this page](https://blogs.gnome.org/jamesh/2012/05/21/python-zip-files/).
+
+## Using Rail-RNA
+
+We made a serious attempt to design Rail-RNA for people who don't read manuals to discourage improper use of the software. In general, you can get started by entering
+```
+rail-rna
+```
+in the shell. You'll obtain the following output, perhaps with a different version number.
+```
+error: too few arguments
+usage: rail-rna <job flow> <mode> <[args]>
+
+  <job flow>       {prep, align, go}
+                     prep: preprocess reads listed in a required manifest
+                       file (specified with --manifest)
+                     align: align preprocessed reads (specified with --input)
+                     go: perform prep and align in succession
+  <mode>           {local, parallel, elastic}
+                     local: run Rail-RNA on this computer
+                     parallel: run Rail-RNA on all active IPython engines
+                     elastic: run Rail-RNA on Amazon Elastic MapReduce.
+                       Requires that the user sign up for Amazon Web Services
+
+∀ Rail-RNA v0.1.8b by Abhi Nellore (anellore@jhu.edu; nellore.github.io)
+
+Rail-RNA is a scalable MapReduce pipeline that can analyze many RNA-seq
+datasets at once. To view help for a given combination of <job flow> and
+<mode>, specify both, then add -h/--help.
+```
+Through trial and error, it's quite possible to figure out how a substantial fraction Rail-RNA works by following the prompts and fixing errors, which Rail tries to explain in detail when they're encountered. Please let us know in the [Gitter](https://gitter.im/nellore/rail) if you're confused by any errors output. If you prefer to learn how to use Rail-RNA before trying to use it, read on.
+
+Rail-RNA has three modes---
+
+1) `local`, which runs the software on a single machine on up to as many processing cores as available. By default, Rail-RNA runs on the number of processing cores it detects on a machine less one to avoid monopolizing a single machine's resources. To adjust the number of cores on which Rail is run, use the `-p/--num-processes` command-line parameter described under Reference.
+
+2) `elastic`, which runs the software on an Amazon Elastic MapReduce computer cluster in the cloud. This costs money: you rent computing capacity (on [Elastic Compute Cloud](http://aws.amazon.com/ec2/), or EC2) and storage (on [Simple Storage Service](http://aws.amazon.com/s3/), or S3) from Amazon for the duration of your job flow and for as long as you keep your outputs in the cloud. Price information is [here](http://aws.amazon.com/elasticmapreduce/pricing/). For a medium-size job (up to ~100 RNA-seq samples with ~50 million reads each), we tend to use a cluster of 40 c3.2xlarge machines, which costs $21/hour on demand but perhaps less than half that number on the spot market in the US Standard zone (`us-east-1`). Learn more about the spot market and bidding on compute capacity [here](http://aws.amazon.com/ec2/purchasing-options/spot-instances/).
+
+3) `parallel`, which runs on an IPython Parallel cluster whose profile is specified at the command line. You must set up the IPython Parallel cluster yourself.
+
+---and three job flows---
+
+1) `prep`, which if necessary downloads input FASTQ/FASTA files from a remote server and casts it in a form amenable for further analysis. This job flow must always be run before the `align` job flow.
+
+2) `align`, which aligns preprocessed data and writes outputs described in the Deliverables section below. Use the `--deliverables` option described in the Reference section below to control which of Rail-RNA's terminal outputs should be written.
+
+3) `go`, which runs the `prep` and `align` job flows in succession.
+
+The reason for separating the `prep` and `align` job flows is that you may prefer to run these flows on different numbers of processing cores: if downloads are throttled by the remote server, and only a small number of threads can download concurrently, then you may want to limit the size of the computer cluster in `elastic` mode (with the `-c/--core-instance-count` parameter described in Reference) or the number of concurrently running threads in `local` mode (with the `-p/--num-processes` parameter described in Reference).
