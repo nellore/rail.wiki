@@ -24,9 +24,9 @@ Rail-RNA is a spliced alignment program: it performs intron-aware alignment of R
 
   4) A [BED](http://genome.ucsc.edu/FAQ/FAQformat.html#format1) file per sample per feature (introns, insertions, and deletions). These mirror [TopHat 2](https://ccb.jhu.edu/software/tophat/index.shtml)'s output in case you're used to them. Quotes below are from the [TopHat 2 manual](https://ccb.jhu.edu/software/tophat/manual.shtml): 
 
-`introns_and_indels/junctions.<sample name>.bed`: "Each junction consists of two connected BED blocks, where each block is as long as the maximal overhang of any read spanning the junction. The score is the number of alignments spanning the junction."
+    * `introns_and_indels/junctions.<sample name>.bed`: "Each junction consists of two connected BED blocks, where each block is as long as the maximal overhang of any read spanning the junction. The score is the number of alignments spanning the junction."
 
-`introns_and_indels/deletions.<sample name>.bed` and `introns_and_indels/deletions.<sample name>.bed`: "chromLeft refers to the last genomic base before the insertion" and "chromLeft refers to the first genomic base of the deletion."
+    * `introns_and_indels/deletions.<sample name>.bed` and `introns_and_indels/deletions.<sample name>.bed`: "chromLeft refers to the last genomic base before the insertion" and "chromLeft refers to the first genomic base of the deletion."
 
 You can suppress any output type depending on your analysis goals, substantially reducing output size across many samples as well as the time Rail-RNA takes to run from end to end; see `--deliverables` under Reference below. Indeed, since many RNA-seq analysis goals (e.g., differential expression) are achievable with just coverage information, it may not be necessary for you to write and release a set of big unmanageable BAM files.
 
