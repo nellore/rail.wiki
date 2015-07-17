@@ -88,13 +88,17 @@ dhcp-pool-133:Downloads verve$ sudo ./install_rail-rna-0.1.8b
 Rail-RNA can be installed for all users or just the current user.
     * Install for all users? [y/n]: y
 Installed Rail-RNA.
-IPython is not installed but required for Rail-RNA to work in its "parallel" mode.
+IPython is not installed but required for Rail-RNA to work in its
+"parallel" mode.
     * Install IPython now? [y/n]: y
-AWS CLI is not installed but required for Rail-RNA to work in its "elastic" mode, on Amazon Elastic MapReduce.
+AWS CLI is not installed but required for Rail-RNA to work in its
+"elastic" mode, on Amazon Elastic MapReduce.
     * Install AWS CLI now? [y/n]: y
-Installation log may be found at /usr/local/raildotbio/rail-rna_installer.log.
-Configure the AWS CLI by running "aws configure". Afterwards, run "aws emr create-default-roles"
-to use default IAM roles on Amazon Elastic MapReduce. To learn more about IAM roles, visit http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html .
+Installation log may be found at
+/usr/local/raildotbio/rail-rna_installer.log. Configure the
+AWS CLI by running "aws configure". Afterwards, run
+"aws emr create-default-roles" to use default IAM roles on Amazon
+Elastic MapReduce. To learn more about IAM roles, visit http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html .
 Start using Rail by entering "rail-rna".
 ```
 If you plan to use Rail-RNA in its `elastic` mode, on Amazon Elastic MapReduce, you must additionally perform the steps in the following section.
