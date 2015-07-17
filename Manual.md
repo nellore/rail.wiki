@@ -174,4 +174,9 @@ Rail-RNA has three modes---
 
 3. `go`, which runs the `prep` and `align` job flows in succession.
 
-The reason for separating the `prep` and `align` job flows is that you may prefer to run these flows on different numbers of processing cores: if downloads are throttled by the remote server, and only a small number of threads can download concurrently, then you may want to limit the size of the computer cluster in `elastic` mode (with the `-c/--core-instance-count` parameter described in Reference) or the number of concurrently running threads in `local` mode (with the `-p/--num-processes` parameter described in Reference).
+The reason for separating the `prep` and `align` job flows is that you may prefer to run these flows on different numbers of processing cores: if downloads are throttled by the remote server, and only a small number of threads can download input files concurrently, then you can limit the size of the computer cluster in `elastic` mode (with the `-c/--core-instance-count` parameter described in Reference) or the number of concurrently running threads in `local` mode (with the `-p/--num-processes` parameter described in Reference).
+
+Align some RNA-seq samples with us in `local`, `parallel`, and `elastic` modes below.
+
+### Aligning an example human dataset to hg19 in `local` mode
+
