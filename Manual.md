@@ -178,5 +178,13 @@ The reason for separating the `prep` and `align` job flows is that you may prefe
 
 Align some RNA-seq samples with us in `local`, `parallel`, and `elastic` modes below.
 
-### Aligning an example human dataset to hg19 in `local` mode
+### Aligning an example human dataset to hg19 in `local` and `parallel` modes
 
+Rail-RNA wraps both [Bowtie 1](http://bowtie-bio.sourceforge.net/) and [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2), so you will need *both* Bowtie 1 and Bowtie 2 indexes to align to a given genome assembly. Prebuilt indexes may be obtained at the [Bowtie website](http://bowtie-bio.sourceforge.net/), but it's easiest to download one of the [Illumina iGenomes](http://support.illumina.com/sequencing/sequencing_software/igenome.html), collections of reference sequences and indexes for popularly studied organisms. For this example, you should download the Homo sapiens build hg19 iGenome, available [here](ftp://igenome:G3nom3s4u@ussd-ftp.illumina.com/Homo_sapiens/UCSC/hg19/Homo_sapiens_UCSC_hg19.tar.gz). This is a 28-GB file. While it may take a while to download, it's well worth the wait if you'll be analyzing a lot of human high-throughput sequencing data. Below, we assume you downloaded the hg19 iGenome to the directory `/home/testuser`. Unpack it by entering
+```
+cd /home/testuser
+tar xvzf Homo_sapiens_UCSC_hg19.tar.gz
+```
+in the shell. The Bowtie 1 index basename should then be `/home/testuser/`, while the Bowtie 2 index basename should be `/home/testuser/`.
+
+Now open your browser, and navigate to the URL .
