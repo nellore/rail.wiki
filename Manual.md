@@ -1,5 +1,9 @@
 Hyperlink contents
 
+## How to use this document effectively
+
+[Find](https://www.ipfw.edu/offices/celt/celt-library/using-your-browsers-find-feature.html) is your friend. In most web browsers, this feature is accessible with `Command+F` on your Mac and `CTRL+F` on your Linux box. Search for a keyword or a command-line parameter, and you'll be taken there sooner than your eyes could find it.
+
 ## What is Rail-RNA?
 
 Rail-RNA is a spliced alignment program: it performs intron-aware alignment of RNA sequencing (RNA-seq) data to a genome assembly. You may have heard it's designed to run in the cloud with [Amazon Web Services]'(http://aws.amazon.com/) [Elastic MapReduce](http://aws.amazon.com/elasticmapreduce/), and you may wonder why it exists since there are already many other spliced alignment programs, so we start with an
