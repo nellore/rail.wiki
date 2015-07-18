@@ -180,7 +180,7 @@ The reason for separating the `prep` and `align` job flows is that you may prefe
 
 Align some RNA-seq samples with us in `local`, `parallel`, and `elastic` modes below. We assume your login name is `testuser`, and your home directory is `/home/testuser`.
 
-### Aligning an example fruit fly dataset to dm3 in `local` and `parallel` modes
+### Aligning in `local` and `parallel` modes: Drosophila examples
 
 Rail-RNA wraps both [Bowtie 1](http://bowtie-bio.sourceforge.net/) and [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2), so you will need *both* Bowtie 1 and Bowtie 2 indexes of a genome assembly to perform alignment. It's easiest to download one of the [Illumina iGenomes](http://support.illumina.com/sequencing/sequencing_software/igenome.html), collections of reference sequences and indexes for popularly studied organisms. Here are explicit instructions:
 
@@ -295,4 +295,10 @@ ipcluster start -n <k>
 ```
 rail-rna go parallel -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -f
 ```
-What happens is pretty unimpressive: Rail runs on just your machine, as in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to *all* the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from there to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on conventional computer clusters because `/tmp` tends to be a node-local temporary directory.
+What happens is pretty unimpressive: Rail runs on only your machine, as in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to **all** the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from that directory to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths on a cluster refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on a conventional computer cluster because `/tmp` tends to be a node-local temporary directory.
+
+### Aligning in `elastic` mode: a human example
+
+**Warning: running this example will cost money**, but probably no more than US$5.
+
+You should have performed the steps under the section Setting up Rail-RNA for use with Amazon Elastic MapReduce above to complete this example. 
