@@ -269,21 +269,61 @@ rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/S
 ```
 ---and you'll ultimately obtain output like this:
 ```
+∀ Rail-RNA v0.1.8c
+Started job flow on Saturday, Jul 18, 2015 at 07:36:29 PM EDT.
 
-```
-Rail is telling us that something went wrong with a command. Note that there's a log file mentioned in the command that failed, right after the `2>`. Open it by entering
-```
-less 1.0.log
-```
-(or `less`ing whatever log file appears after the `2>`). At the bottom of the file is the exception that made the job flow fail:
-```
+~.oOo.>
 
+00h:00m:00s |___| Step 1/24: Count lines in input files
+00h:00m:01s |___|     Completed 1 task.
+00h:00m:01s |___|     Deleted temporary files.
+00h:00m:01s |___| Step 2/24: Assign reads to preprocessing tasks
+00h:00m:01s |___|     Partitioned 1 input into tasks.
+00h:00m:03s |___|     Completed 1 task.
+00h:00m:03s |___|     Deleted temporary files.
+00h:00m:03s |___| Step 3/24: Preprocess reads
+*****Errors encountered*****
+Streaming command "cat /var/folders/rs/zytvc1753p9_bth4lrhbm7c80000gn/T/tmpCxbBKB/0 | /usr/local/raildotbio/pypy-2.5.0-osx64/bin/pypy /usr/local/raildotbio/rail-rna/rna/steps/preprocess.py --nucs-per-file=100000000 --gzip-output --push=/home/testuser/railtests/rail-rna_logs/preprocess/push --gzip-level 3   --bin-qualities >/home/testuser/railtests/rail-rna_logs/preprocess/0 2>/home/testuser/railtests/rail-rna_logs/preprocess/dp.map.log/0.0.log" failed; exit level was 1.
+Job flow failed on Saturday, Jul 18, 2015 at 07:36:34 PM EDT. Run time was 5.503 seconds.
+To start this job flow from where it left off, run:
+/usr/local/raildotbio/pypy-2.5.0-osx64/bin/pypy /usr/local/raildotbio/rail-rna/dooplicity/emr_simulator.py -j /home/testuser/railtests/rail-rna_logs/resume_flow_WDEZ24GVC0TM.json -b /usr/local/raildotbio/rail-rna/rna/driver/rail-rna.txt -l /home/testuser/railtests/rail-rna_logs/flow.2015-07-18T19:36:27.934937.log -f --max-attempts 1 --num-processes 3
+Traceback (most recent call last):
+  File "app_main.py", line 75, in run_toplevel
+  File "/usr/local/raildotbio/rail-rna/dooplicity/emr_simulator.py", line 1963, in <module>
+    args.scratch, args.common, args.sort, args.max_attempts)
+  File "/usr/local/raildotbio/rail-rna/dooplicity/emr_simulator.py", line 1719, in run_simulation
+    max_attempts=max_attempts
+  File "/usr/local/raildotbio/rail-rna/dooplicity/emr_simulator.py", line 1290, in execute_balanced_job_with_retries
+    raise RuntimeError
+RuntimeError
 ```
+Rail is telling us that something went wrong with a command during preprocessing. Note the following.
+
+1. Rail gives you a command you can use to resume a job flow if it's failed for a fixable reason. One possible reason is that you ran out of space on disk during a job flow, and you need to delete some of your files. You can highlight and copy the command that resumes your job flow with `Command+C` on a Mac or `CTRL+C` in Linux. If somehow you lose the resume command, you'll also find it in the last written file whose extension is `.log` in the log directory `/home/testuser/railtests/rail-rna_logs`. Enter 
+
+        ls -tr /home/testuser/railtests/rail-rna_logs/*.log | tail -n 1
+to get its path.
+
+2. There's a log file in the command that failed, right after the `2>`. This file will tell you why the job flow failed. Open it with `less`:
+
+        less /home/testuser/dmel/rail-rna_logs/preprocess/dp.map.log/0.0.log
+. (You should `less` whatever log file appears for you after the `2>`). At the bottom of the file is the exception that made the job flow fail:
+
+        Created local destination directory "/var/folders/rs/zytvc1753p9_bth4lrhbm7c80000gn/T/tmpQJHduB".
+        Retrieving URL "http://verve.webfactional.com/bad.fastq"...
+        Range of quality values found from random sample of 10000 records is (73, 73).
+        Guessed Phred64 encoding.
+        Traceback (most recent call last):
+          File "app_main.py", line 75, in run_toplevel
+          File "/usr/local/raildotbio/rail-rna/rna/steps/preprocess.py", line 863, in <module>
+            mover=mover)
+          File "/usr/local/raildotbio/rail-rna/rna/steps/preprocess.py", line 557, in go
+            ) % (line_numbers[i], sources[i])
+        AssertionError: Length of read sequence does not match length of quality string at line 4 of file "/var/folders/rs/zytvc1753p9_bth4lrhbm7c80000gn/T/tmpQJHduB/bad.fastq".
 . So Rail recognized the bad record and failed. You can have Rail ignore bad records during preprocessing using the `--ignore-bad-records` command-line parameter:
-```
-rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
-```
-. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when analyzing hundreds of samples and, for example, one file is truncated, but you'd like to run Rail on all its available reads anyway.
+
+        rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
+. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when you're analyzing hundreds of samples and, for example, one file is truncated, but you'd like to run Rail on all its available reads anyway. Sometimes, you can't anticipate the integrity of the data you're analyzing, but you don't want your job flow to fail because of a handful of bad records.
 
 To test Rail-RNA in `parallel` mode, you should have IPython installed. If the Rail-RNA installer didn't prompt you to install it, you already have it. Detailed instructions on starting IPython clusters over many different cluster configurations may be found [here](http://ipython.org/ipython-doc/dev/parallel/parallel_process.html). The IPython documentation there teaches you how to create a profile for a cluster configuration and start a cluster. An IPython cluster nothing but a collection of IPython interpreters ("engines") running on processing cores distributed across some networked computers. Rail-RNA does not start IPython clusters for you; rather, it detects a running IPython cluster and runs itself over that. You can choose the IPython profile Rail-RNA should use with the `--ipython-profile` command-line parameter. If left unspecified, this is taken to be the default profile.
 
@@ -301,4 +341,6 @@ What happens is pretty unimpressive: Rail runs on only your machine, as in local
 
 **Warning: running this example will cost money**, but probably no more than US$5.
 
-You should have performed the steps under the section Setting up Rail-RNA for use with Amazon Elastic MapReduce above to complete this example. 
+You should have performed the steps under the section Setting up Rail-RNA for use with Amazon Elastic MapReduce above to complete this example.
+
+Surf to https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest
