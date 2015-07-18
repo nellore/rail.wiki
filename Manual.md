@@ -12,7 +12,7 @@ Rail-RNA is a spliced alignment program: it performs intron-aware alignment of R
 
 * Rail-RNA doesn't just work in the cloud; it also works on computer clusters using batch schedulers like PBS or SGE via [IPython Parallel](http://ipython.org/ipython-doc/dev/parallel/) and on single computers. If ever you see Rail described as cloud-based software, don't think, "Then it's not for me because I'm never going to use a cloud computing service":
 
-  1. Rail-RNA is for almost everyone working with RNA-seq data. We observe great performance on Illumina HiSeq/MiSeq data, aligning <= 300-bp reads to mammalian assemblies. Our case is laid out in [this paper](http://biorxiv.org/content/early/2015/05/07/019067).
+  1. Rail-RNA is for almost everyone working with RNA-seq data. We observe great performance on Illumina HiSeq/MiSeq data, aligning <= 300-bp reads to human-size genomes. Our case is laid out in [this paper](http://biorxiv.org/content/early/2015/05/07/019067).
 
   2. Never say never. We've tried to make deploying Rail on Amazon Web Services easy enough to convince you to give the cloud a chance for analyzing a large RNA-seq dataset, and we're actively working on improving user experience. Think [freedom through the cloud](http://cloudman.irb.hr/) rather than [freedom from the cloud](https://liorpachter.wordpress.com/2015/05/10/near-optimal-rna-seq-quantification-with-kallisto/): while the latter attitude has its merits, with the former, you won't need to compete for compute with other users of your institutional cluster, and the extent of your analyses won't be constrained by hard upper bounds on disk space and number of processing cores.
 
@@ -178,25 +178,25 @@ The reason for separating the `prep` and `align` job flows is that you may prefe
 
 Align some RNA-seq samples with us in `local`, `parallel`, and `elastic` modes below.
 
-### Aligning an example human dataset to hg19 in `local` and `parallel` modes
+### Aligning an example fruit fly dataset to dm3 in `local` and `parallel` modes
 
 Rail-RNA wraps both [Bowtie 1](http://bowtie-bio.sourceforge.net/) and [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2), so you will need *both* Bowtie 1 and Bowtie 2 indexes of a genome assembly to perform alignment. It's easiest to download one of the [Illumina iGenomes](http://support.illumina.com/sequencing/sequencing_software/igenome.html), collections of reference sequences and indexes for popularly studied organisms. Here are explicit instructions:
 
-Download the Homo sapiens build hg19 iGenome, available [here](ftp://igenome:G3nom3s4u@ussd-ftp.illumina.com/Homo_sapiens/UCSC/hg19/Homo_sapiens_UCSC_hg19.tar.gz). This is a 28-GB file. While it may take a while to download, it's well worth the wait if you'll be analyzing a lot of human high-throughput sequencing data. We assume you downloaded the hg19 iGenome to the directory `/home/testuser/Downloads`. Unpack it by entering
+Download the Drosophila melanogaster build dm3 iGenome, available [here](ftp://igenome:G3nom3s4u@ussd-ftp.illumina.com/Drosophila_melanogaster/UCSC/dm3/Drosophila_melanogaster_UCSC_dm3.tar.gz). This is a 783-MB file. We assume you downloaded the dm3 iGenome to the directory `/home/testuser/Downloads`. Unpack it by entering
 ```
 cd /home/testuser/Downloads
-tar xvzf Homo_sapiens_UCSC_hg19.tar.gz
+tar xvzf Drosophila_melanogaster_UCSC_dm3.tar.gz
 ```
-in the shell. This could take a while, but once it's done, the Bowtie 1 index basename `<bt1_idx>` should be `/home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/BowtieIndex/genome`, while the Bowtie 2 index basename `<bt2_idx>` should be `/home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/Bowtie2Index/genome`.
+in the shell. This could take a while, but once it's done, the Bowtie 1 index basename should be `/home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome`, while the Bowtie 2 index basename should be `/home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome`.
 
-You may think you have Bowtie 1 and 2 indexes for hg19 already, but the contigs in one may not be exactly the same as the contigs in the other. (Maybe some scaffolding made it into one of the indexes?) When working with any reference assembly in Rail-RNA, it is important to ensure that the Bowtie 1 and 2 indexes are built from the same FASTA. Check the [Bowtie 1 documentation](http://bowtie-bio.sourceforge.net/manual.shtml) and [Bowtie 2 documentation](http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) for information on how to build indexes from reference FASTAs.
+**Warning:** You may think you have Bowtie 1 and 2 indexes for a given genome--perhaps dm3---already, but the contigs in one may not be exactly the same as the contigs in the other. When working with any reference assembly in Rail-RNA, it is important to ensure that the Bowtie 1 and 2 indexes are built from the same FASTA. Check the [Bowtie 1 documentation](http://bowtie-bio.sourceforge.net/manual.shtml) and [Bowtie 2 documentation](http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) for information on how to build Bowtie indexes from reference FASTAs.
 
-Now open your browser, and navigate to the URL https://raw.githubusercontent.com/nellore/rail/master/eval/small_human_examples/web_example.manifest . You'll see the following text.
+Now open your browser, and navigate to the URL https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest . You'll see the following text.
 ```
-http://verve.webfactional.com/NA07048_male_CEU_UU.fastq       0     NA07048_male_CEU_UU-1-1
-http://verve.webfactional.com/NA19129_female_YRI_UU.fastq     0	    NA19129_female_YRI_UU_6-1-1
+http://verve.webfactional.com/dm3_example_1_left.fastq       0       http://verve.webfactional.com/dm3_example_1_right.fastq        0       dm3_example-1-1
+http://verve.webfactional.com/dm3_example_2_left.fastq       0     http://verve.webfactional.com/dm3_example_2_right.fastq        0       dm3_example-2-1
 ```
-This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Its format mirrors the manifest file format for [Myrna](http://bowtie-bio.sourceforge.net/myrna/), a predecessor of Rail. Each line corresponds to a different RNA-seq sample. A line for a single-end sample looks like this---
+This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Its format mirrors the manifest file format of [Myrna](http://bowtie-bio.sourceforge.net/myrna/), a predecessor of Rail. Each line corresponds to a different RNA-seq sample. A line for a single-end sample looks like this---
 ```
 <FASTQ/FASTA URL>(tab)<URL MD5 checksum or 0>(tab)<sample label>
 ```
@@ -211,6 +211,6 @@ cd /home/testuser/railtests
 ```
 Preprocessing and aligning the test data takes a single command:
 ```
-rail-rna go local -x /home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/BowtieIndex/genome /home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/eval/small_human_examples/web_example.manifest
+rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest
 ```
 .
