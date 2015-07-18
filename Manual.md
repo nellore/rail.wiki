@@ -203,7 +203,7 @@ Now open your browser, and navigate to the URL https://raw.githubusercontent.com
 http://verve.webfactional.com/NA07048_male_CEU_UU.fastq       0     NA07048_male_CEU_UU-1-1
 http://verve.webfactional.com/NA19129_female_YRI_UU.fastq     0	    NA19129_female_YRI_UU_6-1-1
 ```
-This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Each line lists a different RNA-seq sample. A line for a single-end sample looks like this---
+This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Its format mirrors the manifest file format for [Myrna](http://bowtie-bio.sourceforge.net/myrna/), a predecessor of Rail. Each line corresponds to a different RNA-seq sample. A line for a single-end sample looks like this---
 ```
 <FASTQ/FASTA URL>(tab)<URL MD5 checksum or 0>(tab)<sample label>
 ```
@@ -211,4 +211,4 @@ This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Each
 ```
 <FASTQ/FASTA URL 1>(tab)<URL 1 MD5 checksum or 0>(tab)<FASTQ/FASTA URL 2>(tab)<URL 2 MD5 checksum or 0>(tab)<sample label>
 ```
-. URLs can be on the local filesystem, on the web, or if the [AWS CLI](http://aws.amazon.com/cli/) is installed, on Amazon S3. If an input file is not on the local filesystem, it will be downloaded by Rail. Moreover, manifest files may be on the web.
+. URLs can be on the local filesystem, on the web, or if the [AWS CLI](http://aws.amazon.com/cli/) is installed, on Amazon S3. If an input file is not on the local filesystem, it will be downloaded by Rail. Manifest files need not be downloaded either. To preprocess and align 
