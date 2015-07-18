@@ -59,7 +59,7 @@ If you want fast and furious with few processing cores, try [HISAT](https://ccb.
 
 ## Installation
 
-Make sure you have a recent (>= 2009) Mac OS or Linux box, and download the latest version of Rail-RNA [here](https://github.com/nellore/rail/raw/master/releases/install_rail-rna-0.1.8b). If for some reason you need an older version V, you can visit https://github.com/nellore/rail/tree/master/releases, click on the file `install-rail-rna-V`, and click the `Raw` button to download it.
+Make sure you have a recent (>= 2009) Mac OS or Linux box with at least 8 GB of RAM, and download the latest version of Rail-RNA [here](https://github.com/nellore/rail/raw/master/releases/install_rail-rna-0.1.8b). If for some reason you need an older version V, you can visit https://github.com/nellore/rail/tree/master/releases, click on the file `install-rail-rna-V`, and click the `Raw` button to download it.
 
 The file you download will be in the format `install-rail-rna-V`, where V is the version you downloaded. In a Unix shell (which you open by running the `Terminal` app), navigate to the directory in which you downloaded the installer. This typically means entering `cd ~/Downloads`. Now enter `chmod +x install-rail-rna-V` to make the installer executable. Installation options may now be viewed by entering `./install-rail-rna-V`. They include
 
@@ -180,23 +180,16 @@ Align some RNA-seq samples with us in `local`, `parallel`, and `elastic` modes b
 
 ### Aligning an example human dataset to hg19 in `local` and `parallel` modes
 
-Rail-RNA wraps both [Bowtie 1](http://bowtie-bio.sourceforge.net/) and [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2), so you will need *both* Bowtie 1 and Bowtie 2 indexes of a genome assembly to perform alignment. It's easiest to download one of the [Illumina iGenomes](http://support.illumina.com/sequencing/sequencing_software/igenome.html), collections of reference sequences and indexes for popularly studied organisms, but Bowtie 1 and 2 indexes are also available at the [Bowtie website](http://bowtie-bio.sourceforge.net). So for this example, you have two options:
+Rail-RNA wraps both [Bowtie 1](http://bowtie-bio.sourceforge.net/) and [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2), so you will need *both* Bowtie 1 and Bowtie 2 indexes of a genome assembly to perform alignment. It's easiest to download one of the [Illumina iGenomes](http://support.illumina.com/sequencing/sequencing_software/igenome.html), collections of reference sequences and indexes for popularly studied organisms. Here are explicit instructions:
 
-1. (slower) Download the Homo sapiens build hg19 iGenome, available [here](ftp://igenome:G3nom3s4u@ussd-ftp.illumina.com/Homo_sapiens/UCSC/hg19/Homo_sapiens_UCSC_hg19.tar.gz). This is a 28-GB file. While it may take a while to download, it's well worth the wait if you'll be analyzing a lot of human high-throughput sequencing data. We assume you downloaded the hg19 iGenome to the directory `/home/testuser/Downloads`. Unpack it by entering
+Download the Homo sapiens build hg19 iGenome, available [here](ftp://igenome:G3nom3s4u@ussd-ftp.illumina.com/Homo_sapiens/UCSC/hg19/Homo_sapiens_UCSC_hg19.tar.gz). This is a 28-GB file. While it may take a while to download, it's well worth the wait if you'll be analyzing a lot of human high-throughput sequencing data. We assume you downloaded the hg19 iGenome to the directory `/home/testuser/Downloads`. Unpack it by entering
 ```
 cd /home/testuser/Downloads
 tar xvzf Homo_sapiens_UCSC_hg19.tar.gz
 ```
 in the shell. This could take a while, but once it's done, the Bowtie 1 index basename `<bt1_idx>` should be `/home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/BowtieIndex/genome`, while the Bowtie 2 index basename `<bt2_idx>` should be `/home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/Bowtie2Index/genome`.
-2. (faster) Download the Bowtie 1 hg19 index [here](ftp://ftp.ccb.jhu.edu/pub/data/bowtie_indexes/hg19.ebwt.zip) and the Bowtie 2 hg19 index [here](ftp://ftp.ccb.jhu.edu/pub/data/bowtie2_indexes/hg19.zip). We assume you downloaded these files to the directory `/home/testuser/Downloads`. Unpack them by entering
-```
-cd /home/testuser/Downloads
-unzip hg19.ebwt.zip
-unzip hg19.zip
-```
-in the shell. The Bowtie 1 index basename `<bt1_idx>` should then be `/home/testuser/Downloads/hg19.ebwt/hg19`, while the Bowtie 2 index basename should be `/home/testuser/Downloads/hg19` `<bt2_idx>`.
 
-You may think you have Bowtie 1 and 2 indexes for hg19 already, but the contigs in one may not be exactly the same as the contigs in the other. (Maybe some scaffolding made it into your build?) When working with any reference assembly in Rail-RNA, it is important to ensure that the Bowtie 1 and 2 indexes are built from the same FASTA. Check the [Bowtie 1 documentation](http://bowtie-bio.sourceforge.net/manual.shtml) and [Bowtie 2 documentation](http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) for information on how to build indexes from reference FASTAs.
+You may think you have Bowtie 1 and 2 indexes for hg19 already, but the contigs in one may not be exactly the same as the contigs in the other. (Maybe some scaffolding made it into one of the indexes?) When working with any reference assembly in Rail-RNA, it is important to ensure that the Bowtie 1 and 2 indexes are built from the same FASTA. Check the [Bowtie 1 documentation](http://bowtie-bio.sourceforge.net/manual.shtml) and [Bowtie 2 documentation](http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) for information on how to build indexes from reference FASTAs.
 
 Now open your browser, and navigate to the URL https://raw.githubusercontent.com/nellore/rail/master/eval/small_human_examples/web_example.manifest . You'll see the following text.
 ```
@@ -211,4 +204,13 @@ This is a Rail-RNA manifest file, and it is required for all Rail-RNA runs. Its 
 ```
 <FASTQ/FASTA URL 1>(tab)<URL 1 MD5 checksum or 0>(tab)<FASTQ/FASTA URL 2>(tab)<URL 2 MD5 checksum or 0>(tab)<sample label>
 ```
-. URLs can be on the local filesystem, on the web, or if the [AWS CLI](http://aws.amazon.com/cli/) is installed, on Amazon S3. If an input file is not on the local filesystem, it will be downloaded by Rail. Manifest files need not be downloaded either. To preprocess and align 
+. URLs can be on the local filesystem, on the web, or if the [AWS CLI](http://aws.amazon.com/cli/) is installed, on Amazon S3. If an input file is not on the local filesystem, it will be downloaded by Rail. Manifest files need not be downloaded either. To work with our examples, we'll create a new `railtests` directory in `testuser`'s home directory and change to it like so:
+```
+mkdir -p /home/testuser/railtests
+cd /home/testuser/railtests
+```
+Preprocessing and aligning the test data takes a single command:
+```
+rail-rna go local -x /home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/BowtieIndex/genome /home/testuser/Downloads/Homo_sapiens/UCSC/hg19/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/eval/small_human_examples/web_example.manifest
+```
+.
