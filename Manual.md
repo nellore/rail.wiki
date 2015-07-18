@@ -217,9 +217,7 @@ Preprocessing and aligning the test data in `local` mode takes a single command:
 ```
 rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest
 ```
-.
-
-The run should complete after a few minutes. You can browse the output by entering
+. The run should complete after a few minutes. You can browse the output by entering
 ```
 cd /home/testuser/railtests/rail-rna_out
 ls
@@ -285,4 +283,16 @@ less 1.0.log
 ```
 rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
 ```
-. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`.
+. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when analyzing hundreds of samples and, for example, one file is truncated, but you'd like to run Rail on all its available reads anyway.
+
+To test Rail-RNA in `parallel` mode, you should have IPython installed. If the Rail-RNA installer didn't prompt you to install it, you already have it. Detailed instructions on starting IPython clusters over many different cluster configurations may be found [here](http://ipython.org/ipython-doc/dev/parallel/parallel_process.html). The IPython documentation there teaches you how to create a profile for a cluster configuration and start a cluster. An IPython cluster nothing but a collection of IPython interpreters ("engines") running on processing cores distributed across some networked computers. Rail-RNA does not start IPython clusters for you; rather, it detects a running IPython cluster and runs itself over that. You can choose the IPython profile Rail-RNA should use with the `--ipython-profile` command-line parameter. If left unspecified, this is taken to be the default profile.
+
+For testing purposes, you can run an IPython cluster on just your machine by entering
+```
+ipcluster start -n <k>
+```
+, where `<k>` is the number of IPython engine processes you want to run. `<k>` is analogous to the `-p/--num-processes` parameter of Rail-RNA in local mode. Now rerun the first Drosophila example, but now in `parallel` mode, by entering
+```
+rail-rna go parallel -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -f
+```
+What happens is pretty unimpressive: Rail runs on just your machine, as in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to *all* the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from there to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on conventional computer clusters because `/tmp` tends to be a node-local temporary directory.
