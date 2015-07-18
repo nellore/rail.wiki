@@ -158,7 +158,7 @@ Rail-RNA is a scalable MapReduce pipeline that can analyze many RNA-seq
 datasets at once. To view help for a given combination of <job flow> and
 <mode>, specify both, then add -h/--help.
 ```
-Through trial and error, it's quite possible to figure out how a substantial fraction Rail-RNA works by following the prompts and fixing errors, which Rail tries to explain in detail when they're encountered. Please let us know in the [Gitter](https://gitter.im/nellore/rail) if you're confused by any errors output. If you prefer to learn how to use Rail-RNA before trying to use it, read on.
+It's quite possible to figure out how a substantial fraction Rail-RNA works by trial and error. Follow the prompts and fix your errors, which Rail tries to explain in detail when they're encountered. Please let us know in the [Gitter](https://gitter.im/nellore/rail) if you're confused by any errors output. If you prefer to be guided through some examples, read on.
 
 Rail-RNA has three modes---
 
