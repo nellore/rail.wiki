@@ -116,7 +116,7 @@ If you've just installed the AWS CLI along with Rail-RNA, you must configure it.
 ```
 aws configure
 ```
-in the shell. You will be prompted to enter your Access Key ID, your Secret Access Key, and your default region. `us-east-1` is the standard region for US customers, and it spans data centers on the East and West Coasts. However, if you or your input data live elsewhere, you may want to default to one of the other regions listed [here](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html). For example, we find that Rail is fastest at downloading and preprocessing data hosted by the [European Nucleotide Archive](http://www.ebi.ac.uk/ena) in the `eu-west-1` region, which is in Ireland.
+at the shell prompt. You will be prompted to enter your Access Key ID, your Secret Access Key, and your default region. `us-east-1` is the standard region for US customers, and it spans data centers on the East and West Coasts. However, if you or your input data live elsewhere, you may want to default to one of the other regions listed [here](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html). For example, we find that Rail is fastest at downloading and preprocessing data hosted by the [European Nucleotide Archive](http://www.ebi.ac.uk/ena) in the `eu-west-1` region, which is in Ireland.
 
 You must also set up [IAM](http://docs.aws.amazon.com/IAM/latest/UserGuide/roles-toplevel.html) roles for use with Elastic MapReduce. A discussion of IAM roles for Elastic MapReduce is available [here](http://docs.aws.amazon.com/ElasticMapReduce/latest/DeveloperGuide/emr-iam-roles.html). IAM is the way AWS securely gives users and services permission to access resources. The default set of permissions tends to work fine; if they don't for you, then you probably know enough about IAM to set up roles for Elastic MapReduce yourself. The typical way to get setting up roles over with is by entering
 ```
@@ -237,4 +237,52 @@ Commonly used options in `local` mode are
 
 See the Reference section for a comprehensive description of command-line parameters.
 
-Now you'll run an example that will break Rail. 
+We could have run Rail-RNA in two steps: by preprocessing first and subsequently aligning. You can try this yourself by running the following commands in sequence.
+```
+cd /home/testuser/railtests
+rail-rna prep local -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -o dmel_prepped -p 1
+rail-rna align local -i dmel_prepped -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -x home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -f
+```
+The `rail-rna prep local` command above is executed on a single thread (with `-p 1`) to ensure that only one download is performed at a time, which would be useful if our downloads were throttled. In the `rail-rna align local` command, the parameter `-f/--force` tells Rail to overwrite any existing outputs. You should end up with exactly the same output you obtained when you ran the `rail-rna go local` command.
+
+Now you'll run an example that will break Rail. Navigate to the URL https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest . The manifest will look like this:
+```
+http://verve.webfactional.com/bad.fastq       0        bad-1-1
+```
+It's a single-end sample called "bad," presumably because it's bad. Visit http://verve.webfactional.com/bad.fastq next. The file will be downloaded, or it will be displayed in your browser. If it's downloaded, navigate to the appropriate folder at the shell prompt, and enter
+```
+cat bad.fastq
+```
+. Either way, you'll see
+```
+@badrecord
+ATACAGATGACAGATGACAGGGTAGAGACAAATAGACAGATGACGATGGACAGATGACAGATAGAACAGATAGAGA
++
+IIIIIIIIIIIIII
+@goodrecord
+ATGGCATCAGTCAAGTCAAGATTACTAGTAGCCATACAAGATACATCGTTTAACGATTGTGGCACATACGTCACCA
++
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+```
+There's one sequence labeled "badrecord" and another labeled "goodrecord". "badrecord" is bad because its read sequence isn't the same length as its quality sequence. Without being told otherwise, Rail-RNA chokes on bad records, but it's good to see how it chokes to learn how to diagnose problems. Run Rail-RNA on the bad manifest like so---
+```
+cd /home/testuser/railtests
+rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad
+```
+---and you'll ultimately obtain output like this:
+```
+
+```
+Rail is telling us that something went wrong with a command. Note that there's a log file mentioned in the command that failed, right after the `2>`. Open it by entering
+```
+less 1.0.log
+```
+(or `less`ing whatever log file appears after the `2>`). At the bottom of the file is the exception that made the job flow fail:
+```
+
+```
+. So Rail recognized the bad record and failed. You can have Rail ignore bad records during preprocessing using the `--ignore-bad-records` command-line parameter:
+```
+rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
+```
+. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`.
