@@ -440,7 +440,7 @@ mkdir /home/testuser/human_example
 cd /home/testuser/human_example
 aws s3 cp s3://this-is-the-bucket-name-you-make-up/human_example/ ./ --recursive
 ```
-. **Warning: transfers from S3 to non-EC2 computers [costs money](http://aws.amazon.com/s3/pricing/).**
+. **Warning: transfers from S3 to non-EC2 computers [cost money](http://aws.amazon.com/s3/pricing/).**
 
 To divide the human example up into preprocess and align job flows, try the following commands.
 ```
