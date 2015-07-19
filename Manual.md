@@ -457,11 +457,88 @@ There are several classes of outputs. You can toggle which outputs are written w
   * `counts.tsv.gz`: A labeled matrix whose (i, j)th element takes the form "x<sub>ij</sub>,y<sub>ij</sub>", where x<sub>ij</sub> is the number of primary alignments in sample i to group j, and y<sub>ij</sub> is the number of uniquely aligning reads in group j. Here, a group is a chromosome, the set of unmapped reads U, the set of mapped reads M, or the set of all reads A; and "uniquely aligning read" means that there is exactly one alignment of the read with the highest alignment score. For group U, x<sub>ij</sub> = y<sub>ij</sub>. For group M, x<sub>ij</sub> is the sum of all the x<sub>ij</sub>s in the chromosome columns. For group A, x<sub>ij</sub> is the total number of reads, while y<sub>ij</sub> is the sum of the y<sub>ij</sub>s in groups U and M.
   * `junctions.tsv.gz`: a labeled matrix whose (i, j)th element is the number of reads in sample j covering intron i. Introns are in the first column. Each one takes the form `<chromosome>;<strand (+/-)>;<1-based start position (inclusive)>;<1-based end position (exclusive)>`. Sample names are in the first row.
   * `[insertion|deletion]s.tsv.gz`: a labeled matrix whose (i, j)th element is the number of reads in sample j covering [insertion|deletion] i. [Insertion|deletion]s are in the first column. An insertion takes the form `<chromosome>;<inserted base sequence>;<1-based position of the last base before the insertion>;<1-based position of the last base before the insertion>`. A deletion takes the form `<chromosome>;<deleted base sequence>;<1-based position of the first deleted base>;<1-based position of the first base after the deletion>`.
-  * `normalization.tsv.gz`: each row takes the form <sample name>(tab)<`--normalize-percentile` normalization factor for coverage vector composed of primary alignments>(tab)<`--normalize-percentile` normalization factor for coverage vector composed of unique alignments>. The default percentile is `0.75`, corresponding to [upper-quartile normalization](http://www.biomedcentral.com/1471-2105/11/94).
+  * `normalization.tsv.gz`: each row takes the form `<sample name>`(tab)<`--normalize-percentile` normalization factor for coverage vector composed of primary alignments>(tab)<`--normalize-percentile` normalization factor for coverage vector composed of unique alignments>. The default percentile is `0.75`, corresponding to [upper-quartile normalization](http://www.biomedcentral.com/1471-2105/11/94).
 * `idx`: This refers to the file `isofrags.tar.gz` that appears in the `cross_sample_results` subdirectory of the output directory. In general, it should be left gzipped; it can be used to align a new sample to the transcript fragments obtained from an old Rail-RNA run. Say you've aligned 500 samples from the same tissue type with Rail, and you think the list of introns you found is pretty comprehensive. Now say you just obtained another 10 samples from the same tissue type, and you want to align them. You can skip looking for novel junctions in those 10 samples by passing Rail-RNA's `go` or `align` job flow the path to this file as an argument of the `--isofrag-idx` command-line parameter.
 * `bw`: These are coverage bigWigs, and they appear in the `coverage_bigwigs` subdirectory of the output directory. There are two for each sample. One is called `<sample name>.bw`, and it encodes coverage of the genome by primary alignments. The other is called `<sample name>.unique.bw`, and it encodes coverage of the genome by uniquely aligning reads, where a uniquely aligning read has exactly one alignment with the highest alignment score. There are also coverage bigwigs for each chromosome. `[mean|median].<chr>.bw` encodes the [mean|median] coverage at each base on chromosome `<chr>` by primary alignments, and `[mean|median].<chr>.bw` encodes the [mean|median] coverage at each base on chromosome `<chr>` by uniquely aligning reads. Leo Collado-Torres describes how to use bigWigs as input to downstream analysis tools like [`derfinder`](http://bioconductor.org/packages/release/bioc/html/derfinder.html), [`edgeR-robust`](http://bioconductor.org/packages/release/bioc/html/edgeR.html), and [`DESeq2`](http://bioconductor.org/packages/release/bioc/html/DESeq.html) [here](http://lcolladotor.github.io/protocols/bigwig_DEanalysis/). Note that a bigWig is typically an order of magnitude smaller than a BAM.
 * `bam`: These are alignment BAMs and their corresponding indexes (BAIs) that appear in the `alignments` subdirectory of the output directory. By default, there's one BAM per sample per chromosome taking the form `alignments.<sample name>.<chr>.bam`. You can use the `--do-not-output-bam-by-chr` command-line parameter for `go` and `align` job flows to output one BAM per sample. In that case, the filename takes the form `alignments.<sample name>.bam`. Note that outputting BAMs by chromosome is in general faster because it increases parallelism.
-* `bed`: These are BED files that mirror TopHat 2's output BEDs. They appear in the `introns_and_indels` subdirectory of the output directory. For each sample `<sample name>`, there are three BEDs: `junctions.<sample name>.bed`, `insertions.<sample name>.bed`, and `deletions.<sample name>.bed`. Quotes in the following statements are from the [TopHat 2 manual](https://ccb.jhu.edu/software/tophat/manual.shtml).
+* `bed`: These are BED files that mirror TopHat 2's output BEDs. They appear in the `introns_and_indels` subdirectory of the output directory. For each sample `<sample name>`, there are three BEDs: `junctions.<sample name>.bed`, `insertions.<sample name>.bed`, and `deletions.<sample name>.bed`. Quotes in the following statements are from the [TopHat 2 manual](https://ccb.jhu.edu/software/tophat/manual.shtml). Recall that BED always uses 0-based coordinates.
   * `junctions.<sample name>.bed`: "Each junction consists of two connected BED blocks, where each block is as long as the maximal overhang of any read spanning the junction. The score is the number of alignments spanning the junction."
   * `deletions.<sample name>.bed`: "chromLeft refers to the first genomic base of the deletion."
   * `insertions.<sample name>.bed`: "chromLeft refers to the last genomic base before the insertion."
+
+## Reference
+
+### Algorithm options (common to all modes)
+  -k <int>                         report up to <int> alignments per read;
+                                   takes precedence over any -k value
+                                   specified in --bowtie2-args (def: no k)
+  --bowtie2-args <str>             arguments to pass to Bowtie 2, which is
+                                   always run in "--local" mode (def: Bowtie 2
+                                   defaults)
+  --isofrag-idx/-fx <file>         tar.gz containing transcript fragment
+                                   (isofrag) index from previous Rail-RNA run
+                                   to use in lieu of searching for introns
+                                   (def: none; search for introns)
+  --partition-length <int>         smallest unit of genome addressable by
+                                   single task when computing coverage (def:
+                                   5000)
+  --max-readlet-size <int>         max size of read segment to align when
+                                   searching for introns (def: 25)
+  --readlet-config-size <int>      max number of exonic bases spanned by a
+                                   path enumerated in intron DAG (def: 35)
+  --min-readlet-size <int>         min size of read segment to align when
+                                   searching for introns (def: 15)
+  --readlet-interval <int>         distance between start positions of
+                                   successive overlapping read segments to
+                                   align when searching for introns (def: 4)
+  --max-intron-size <int>          filter out introns spanning more than <int>
+                                   bases (def: 500000)
+  --min-intron-size <int>          filter out introns spanning fewer than
+                                   <int> bases (def: 10)
+  --min-exon-size <int>            try to be sensitive to exons that span at
+                                   least <int> bases (def: 9)
+  --do-not-drop-polyA-tails        do not ignore any readlet that is a string
+                                   of only A nucleotides
+  --search-filter <choice/int>     filter out reads searched for introns that
+                                   fall below threshold <int> for initially
+                                   detected anchor length; or select <choice>
+                                   from {"strict", "mild", "none"} (def: none)
+  --intron-criteria <dec,int>      if parameter is "f,c", filter out introns
+                                   that are not either present in at least a
+                                   fraction f of samples or detected in at
+                                   least c reads of one sample (def: 0.05,5)
+  --normalize-percentile <dec>     percentile to use when computing
+                                   normalization factors for sample coverages
+                                   (def: 0.75)
+  --tie-margin <int>               allowed score difference per 100 bases
+                                   among ties in max score. For example, 150
+                                   and 144 are tied alignment scores for a
+                                   100-bp read when --tie-margin is 6 (def: 0)
+  --library-size <int>             Library size (in millions of reads) to
+                                   which every sample's coverage is normalized
+                                   when computing average coverage (def: 40)
+### Output options (common to all modes)
+  -o/--output <dir>                output directory; must be local or on S3
+                                   (def: ./rail-rna_out)
+  -d/--deliverables <choice,...>   comma- or space-separated list of desired
+                                   outputs. Choose from among {"idx", "tsv",
+                                   "bed", "sam" | "bam", "bw", "itn"}. (def:
+                                   idx,tsv,bed,bam,bw)
+  --drop-deletions                 drop deletions from coverage vectors
+                                   encoded in bigWigs
+  --do-not-output-bam-by-chr       place all of a sample's alignments in one
+                                   file rather than dividing them up by
+                                   chromosome
+  --do-not-output-ave-bw-by-chr    place all of a sample's average coverage
+                                   values in one file rather than dividing
+                                   them up by chromosome
+  --indel-criteria <dec,int>       if parameter is "f,c", suppress indels from
+                                   cross-sample TSVs that are not either
+                                   present in at least a fraction f of samples
+                                   or detected in at least c reads of one
+                                   sample (def: 0.05,5)
+  --bam-basename <str>             basename for BAM output (def: alignments)
+  --bed-basename <str>             basename for BED output (def: *empty*)
+  --tsv-basename <str>             basename for TSV output (def: *empty*)
+  --idx-basename <str>             basename for transcript fragment index
+                                   output (def: isofrags)
