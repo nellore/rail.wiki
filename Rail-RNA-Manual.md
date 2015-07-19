@@ -1,6 +1,12 @@
 Hyperlink contents
 
+For v0.1.8c and up.
+
 ## How to use this document effectively
+
+If you're just getting started with Rail-RNA, review the Tutorial section below.
+
+The Output section describes the various outputs of Rail-RNA, as well as how to suppress some of them; the Reference section describes command line parameters across all of Rail's modes and job flows.
 
 [Find](https://www.ipfw.edu/offices/celt/celt-library/using-your-browsers-find-feature.html) is your friend. In most web browsers, this feature is accessible with `Command+F` on your Mac and `CTRL+F` on your Linux box. Search for a keyword or a command-line parameter, and you'll be guided to matches sooner than your eyes could find them.
 
@@ -358,4 +364,62 @@ aws s3 mb s3://this-is-the-bucket-name-you-make-up --region <a valid region>
 ```
 . A list of valid regions is available [here](http://docs.aws.amazon.com/general/latest/gr/rande.html). Since you specified your default region in the AWS CLI, if you leave the `--region` part out above, the bucket will be created in your default region---typically `us-east-1`.
 
-But you don't *have* to create a bucket yourself before using Rail; if it doesn't already exist, Rail will automatically create the bucket you specify in your output directory path for you. We went through this exercise so you understand that the root of your output directory on S3 will always be a bucket in a data center. Note that you can use Amazon's [web interface](https://console.aws.amazon.com/s3/home) to manipulate buckets, too. 
+But you don't *have* to create a bucket yourself before using Rail; if it doesn't already exist, Rail will automatically create the bucket you specify in your output directory path for you. We went through this exercise so you understand that the root of your output directory on S3 will always be a bucket in a data center. Note that you can use Amazon's [web interface](https://console.aws.amazon.com/s3/home) to manipulate buckets, too.
+
+If you've set up the AWS CLI properly, you can preprocess and align the example human dataset in the cloud with one command:
+```
+rail-rna go elastic -m https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest -a hg19 -o s3://this-is-the-bucket-name-you-make-up/human_example --core-instance-type c3.2xlarge --master-instance-type c3.2xlarge -c 1
+```
+. This command reserves two [`c3.2xlarge` EC2 instances](http://aws.amazon.com/ec2/instance-types/) to execute a Rail-RNA job flow that dumps its output to `s3://this-is-the-bucket-name-you-make-up/human_example`. There's always one master instance, whose type is specified with the `--master-instance-type` command-line parameter above; and the `-c` parameter specifies the number of core instances, whose type is specified with `--core-instance-type`. The master instance manages the Hadoop cluster that will run your job, scheduling and coordinating tasks that are executed on slave nodes---which for Rail-RNA are generally core instances. We recommend using at least 40 `c3.2xlarge` core instances for every hundred RNA-seq samples with 50 million reads each. You might also consider using `c3.8xlarge` instances, each of which has four times the resources of a `c3.2xlarge` instance; so in this case, the ratio is at least 10 `c3.8xlarge` instances for every hundred RNA-seq samples with 50 million reads each. For our small example, we use only one core instance.
+
+**Warning**: Your job flow will execute in the default region you chose when you set up the AWS CLI unless you tack a `--region <desired region>` onto the command above. If your output bucket is in a region different from your Elastic MapReduce cluster, transferring data between the cluster and S3 will take longer and slow down your job. 
+
+Executing the `rail-rna go elastic ...` command above gives the following output.
+```
+testcomputer:~ testuser$ rail-rna go elastic -m https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest -a hg19 -o s3://this-is-the-bucket-name-you-make-up/human_example --core-instance-type c3.2xlarge --master-instance-type c3.2xlarge -c 1
+Loading...
+Checked all files listed in manifest file.
+Copied Rail-RNA and bootstraps to S3.
+
+∀ Rail-RNA v0.1.8c
+Started job flow submission script on Saturday, Jul 18, 2015 at 08:50:34 PM EDT.
+
+~.oOo.>
+
+00h:00m:00s |___| Read job flow from input JSON.
+00h:00m:10s |___| Verified that output directories on S3 are writable.
+00h:00m:23s |___| Set up output directories on S3.
+00h:00m:25s |___| Submitted job flow.
+*****Job flow ID is j-2NSJ3SJPGKC58 .*****
+*****Submission can be monitored at https://console.aws.amazon.com/elasticmapreduce/?region=eu-west-1#cluster-details:j-2NSJ3SJPGKC58 .*****
+00h:00m:25s |___| Opening URL in default browser, if possible.
+
+<.oOo.~
+
+Finished job flow submission script on Saturday, Jul 18, 2015 at 08:51:00 PM EDT. Run time was 25.789 seconds.
+```
+If all goes well, your browser will open the Elastic MapReduce interface for monitoring your job flow. If that doesn't happen, the URL for viewing your job flow is included in Rail-RNA's output, and you can copy and paste it into your browser's address bar.
+
+Explore. Click on things. You'll first see something like
+
+![EMR Interface](https://raw.githubusercontent.com/nellore/rail/master/assets/emrinterface.png "EMR Interface")
+
+. If you click on Steps, you'll see
+
+![EMR Steps](https://raw.githubusercontent.com/nellore/rail/master/assets/emrsteps.png "EMR Steps")
+
+. These are the steps Rail-RNA will march through to align the human example. If you click on Bootstrap Actions, you'll see
+
+![EMR Bootstrap Actions](https://raw.githubusercontent.com/nellore/rail/master/assets/emrsteps.png "EMR Bootstrap Actions")
+
+. When an Elastic MapReduce cluster starts up, its nodes are not equipped with the software Rail needs to perform a job flow. Bootstrap actions are executed before a job flow begins to install this required software. Once the job flow is finished, all the software and any temporary files that have accumulated on the cluster are wiped. This is a great virtue of using cloud computing to do your bioinformatics: you start with *exactly* the same machines and software configuration, making your results highly reproducible.
+
+It's possible you'll want to click on Terminate soon after starting the job flow to avoid incurring any charges---and that's fine, but you may also want to delete Rail-RNA's detritus on S3 using the [console](https://console.aws.amazon.com/s3/home). This includes the directories `s3://this-is-the-bucket-you-make-up/human_example.dependencies` and `s3://this-is-the-bucket-you-make-up/human_example.logs`. When Rail-RNA launches a job on Elastic MapReduce, it copies itself to S3 so the version of Rail you use in the cloud is precisely the version you use on your computer. This copy is stored in the directory that ends with `dependencies`. The directory that ends with `logs` is used by Elastic MapReduce to record stats on your job flow. This is what you view in the Elastic MapReduce web interface. Another directory---`s3://this-is-the-bucket-you-make-up/human_example.intermediate`---will appear on S3 if you run the job flow from end to end. This directory stores intermediate data from one step that's streamed into another step of the Rail-RNA pipeline. It shouldn't be touched until a job flow is complete, but afterwards, feel free to axe it. Both the `intermediate` and `dependencies` directories are purged automatically after four days to avoid your incurring extra S3 charges without your noticing. You can toggle how many days these directories remain on S3 with the `--intermediate-lifetime` command-line parameter.
+
+Here's a shot of the job flow in progress.
+
+![EMR Steps in Progress](https://raw.githubusercontent.com/nellore/rail/master/assets/emrstepsinprogress.png "EMR Steps in Progress")
+
+If you decided to continue the job flow, and your steps don't look something like this, something's gone wrong. If you can't figure out what, complain in the [Gitter](https://gitter.im/nellore/rail).
+
+When the job flow 
