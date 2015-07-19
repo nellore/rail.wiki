@@ -253,7 +253,7 @@ Now you'll run an example that will break Rail. Navigate to the URL https://raw.
 ```
 http://verve.webfactional.com/bad.fastq       0        bad-1-1
 ```
-It's a single-end sample called "bad," presumably because it's bad. Visit http://verve.webfactional.com/bad.fastq next. The file will be downloaded, or it will be displayed in your browser. If it's downloaded, navigate to the appropriate folder at the shell prompt, and enter
+It's a single-end sample called "bad," presumably because it's not good. Visit http://verve.webfactional.com/bad.fastq next. The file will be downloaded, or it will be displayed in your browser. If it's downloaded, navigate to the appropriate folder at the shell prompt, and enter
 ```
 cat bad.fastq
 ```
@@ -329,19 +329,19 @@ to get its path.
 . So Rail noticed `@badrecord` was a bad record and failed. You can have Rail ignore bad records during preprocessing using the `--ignore-bad-records` command-line parameter:
 
         rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
-. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when you're analyzing hundreds of samples and, for example, one file is truncated, but you'd like to run Rail on all its available reads anyway. Sometimes, you can't anticipate the integrity of the data you're analyzing, but you don't want your job flow to fail because of a handful of bad records.
+. This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when you're analyzing hundreds of samples and, for example, one file is truncated, but you'd like to analyze all its available reads anyway. Sometimes, you can't anticipate the integrity of the data you're analyzing, but you don't want your job flow to fail because of a handful of bad records.
 
-To test Rail-RNA in `parallel` mode, you should have IPython installed. If the Rail-RNA installer didn't prompt you to install it, you already have it. Detailed instructions on starting IPython clusters over many different cluster configurations may be found [here](http://ipython.org/ipython-doc/dev/parallel/parallel_process.html). The IPython documentation there teaches you how to create a profile for a cluster configuration and start a cluster. An IPython cluster nothing but a collection of IPython interpreters ("engines") running on processing cores distributed across some networked computers. Rail-RNA does not start IPython clusters for you; rather, it detects a running IPython cluster and runs itself over that. You can choose the IPython profile Rail-RNA should use with the `--ipython-profile` command-line parameter. If left unspecified, this is taken to be the default profile.
+To test Rail-RNA in `parallel` mode, you should have IPython installed. If the Rail-RNA installer didn't prompt you to install it, you already have it. Detailed instructions on starting IPython clusters over many different cluster configurations may be found [here](http://ipython.org/ipython-doc/dev/parallel/parallel_process.html). The IPython documentation around this link teaches you how to create a profile for a cluster configuration and how to start a cluster. An IPython cluster is nothing but a collection of Python interpreters ("engines") running on processing cores distributed across some networked computers. Rail-RNA does not start an IPython cluster for you; rather, it detects a running IPython cluster and runs itself over that. You can choose the IPython profile Rail-RNA should use with the `--ipython-profile` command-line parameter. If left unspecified, this is taken to be the default profile.
 
 For testing purposes, you can run an IPython cluster on just your machine by entering
 ```
 ipcluster start -n <k>
 ```
-, where `<k>` is the number of IPython engine processes you want to run. `<k>` is analogous to the `-p/--num-processes` parameter of Rail-RNA in local mode. Now rerun the first Drosophila example, but now in `parallel` mode, by entering
+, where `<k>` is the number of IPython engine processes you want to run. `<k>` is analogous to the `-p/--num-processes` parameter of Rail-RNA in local mode. Now rerun the first Drosophila example except in `parallel` mode by entering
 ```
 rail-rna go parallel -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -f
 ```
-What happens is pretty unimpressive: Rail runs like it does in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to **all** the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from that directory to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths on a cluster refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on a conventional computer cluster because `/tmp` tends to be a node-local temporary directory.
+What happens is pretty unimpressive: Rail runs like it does in local mode. But IPython Parallel lends Rail versatility: there are many different IPython cluster configurations you can set up on, say, your institutional computer cluster. But there is one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to **all** the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from that directory to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths on a cluster refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on a conventional computer cluster because `/tmp` tends to be a node-local temporary directory.
 
 ### Aligning in `elastic` mode: a human example
 
@@ -354,23 +354,23 @@ Visit https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.mani
 Let's use Elastic MapReduce to both preprocess and align these data. Since you'll be storing the results on Amazon's [Simple Storage Service](http://aws.amazon.com/s3/) (S3), you should first read up on [working with buckets](http://docs.aws.amazon.com/AmazonS3/latest/dev/UsingBucket.html). The short story is that on S3, a bucket is something like a directory in a filesystem, except
 
 1. Unless you specify otherwise, only your account can access it.
-2. It's globally unique: if someone else has taken a bucket name in any Amazon region, you can't have it.
+2. Bucket names are globally unique: if someone else has taken a bucket name in any Amazon region, you can't have it.
 3. Underscores in bucket names are a bad idea when you use Elastic MapReduce. They cause weird problems. Don't ask why; just go with it.
-4. It's located in a specific Amazon region---that is, the bucket has a physical location in an Amazon data center, and that's where your files will go.
+4. A bucket is located in a specific Amazon region---that is, a bucket has a physical location in an Amazon data center, and that's where your files go.
 
 You can create a bucket at the command line using the AWS CLI. Enter
 ```
 aws s3 mb s3://this-is-the-bucket-name-you-make-up --region <a valid region>
 ```
-. A list of valid regions is available [here](http://docs.aws.amazon.com/general/latest/gr/rande.html). Since you specified your default region in the AWS CLI, if you leave the `--region` part out above, the bucket will be created in your default region---typically `us-east-1`.
+. A list of valid regions is available [here](http://docs.aws.amazon.com/general/latest/gr/rande.html). Since you specified your default region when configuring the AWS CLI, if you leave the `--region` part out above, the bucket will be created in your default region---typically `us-east-1`.
 
-But you don't *have* to create a bucket yourself before using Rail; if it doesn't already exist, Rail will automatically create the bucket you specify in your output directory path for you. We went through this exercise so you understand that the root of your output directory on S3 will always be a bucket in a data center. Note that you can use Amazon's [web interface](https://console.aws.amazon.com/s3/home) to manipulate buckets, too.
+But you don't *have* to create a bucket yourself before using Rail; if it doesn't already exist, Rail will automatically create the bucket you specify in your output directory path for you. We went through this exercise so you understand that the root of your output directory on S3 will always be a bucket in some region. Note that you can use Amazon's [web interface](https://console.aws.amazon.com/s3/home) to manipulate buckets, too.
 
 If you've set up the AWS CLI properly, you can preprocess and align the example human dataset in the cloud with one command:
 ```
 rail-rna go elastic -m https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest -a hg19 -o s3://this-is-the-bucket-name-you-make-up/human_example --core-instance-type c3.2xlarge --master-instance-type c3.2xlarge -c 1
 ```
-. This command reserves two [`c3.2xlarge` EC2 instances](http://aws.amazon.com/ec2/instance-types/) to execute a Rail-RNA job flow that dumps its output to `s3://this-is-the-bucket-name-you-make-up/human_example`. There's always one master instance, whose type is specified with the `--master-instance-type` command-line parameter above; and the `-c` parameter specifies the number of core instances, whose type is specified with `--core-instance-type`. The master instance manages the Hadoop cluster that will run your job, scheduling and coordinating tasks that are executed on slave nodes---which for Rail-RNA are generally core instances. We recommend using at least 40 `c3.2xlarge` core instances for every hundred RNA-seq samples with 50 million reads each. You might also consider using `c3.8xlarge` instances, each of which has four times the resources of a `c3.2xlarge` instance; so in this case, the ratio is at least 10 `c3.8xlarge` instances for every hundred RNA-seq samples with 50 million reads each. For our small example, we use only one core instance.
+. This command reserves two [`c3.2xlarge` EC2 instances](http://aws.amazon.com/ec2/instance-types/) to execute a Rail-RNA job flow that dumps its output to `s3://this-is-the-bucket-name-you-make-up/human_example`. =There's always one master instance, whose type is specified with the `--master-instance-type` command-line parameter above; and the `-c` parameter specifies the number of core instances, whose type is specified with `--core-instance-type`. The master instance manages the Hadoop cluster that will run your job, scheduling and coordinating tasks that are executed on slave nodes---which for Rail-RNA are generally core instances. We recommend using at least 40 `c3.2xlarge` core instances for every hundred RNA-seq samples with 50 million reads each. You might also consider using `c3.8xlarge` instances, each of which has four times the resources of a `c3.2xlarge` instance; so in this case, the recommended ratio is at least 10 `c3.8xlarge` instances for every hundred RNA-seq samples with 50 million reads each. For our small example, we use only one core instance. The `-a hg19` parameter specifies that the input data should be aligned to hg19.
 
 **Warning**: Your job flow will execute in the default region you chose when you set up the AWS CLI unless you tack a `--region <desired region>` onto the command above. If your output bucket is in a region different from your Elastic MapReduce cluster, transferring data between the cluster and S3 will take longer and slow down your job. 
 
@@ -412,14 +412,40 @@ Explore. Click on things. You'll first see something like
 
 ![EMR Bootstrap Actions](https://raw.githubusercontent.com/nellore/rail/master/assets/emrsteps.png "EMR Bootstrap Actions")
 
-. When an Elastic MapReduce cluster starts up, its nodes are not equipped with the software Rail needs to perform a job flow. Bootstrap actions are executed before a job flow begins to install this required software. Once the job flow is finished, all the software and any temporary files that have accumulated on the cluster are wiped. This is a great virtue of using cloud computing to do your bioinformatics: you start with *exactly* the same machines and software configuration, making your results highly reproducible.
+. When an Elastic MapReduce cluster starts up, its nodes are not equipped with the software Rail needs to run a job flow. Bootstrap actions are executed before the job flow begins to install this required software. Once the job flow is finished, all the software and any temporary files that have accumulated on the cluster are wiped. This is a virtue of using cloud computing to do your bioinformatics: you start with *exactly* the same machines and software configuration, making your results highly reproducible.
 
-It's possible you'll want to click on Terminate soon after starting the job flow to avoid incurring any charges---and that's fine, but you may also want to delete Rail-RNA's detritus on S3 using the [console](https://console.aws.amazon.com/s3/home). This includes the directories `s3://this-is-the-bucket-you-make-up/human_example.dependencies` and `s3://this-is-the-bucket-you-make-up/human_example.logs`. When Rail-RNA launches a job on Elastic MapReduce, it copies itself to S3 so the version of Rail you use in the cloud is precisely the version you use on your computer. This copy is stored in the directory that ends with `dependencies`. The directory that ends with `logs` is used by Elastic MapReduce to record stats on your job flow. This is what you view in the Elastic MapReduce web interface. Another directory---`s3://this-is-the-bucket-you-make-up/human_example.intermediate`---will appear on S3 if you run the job flow from end to end. This directory stores intermediate data from one step that's streamed into another step of the Rail-RNA pipeline. It shouldn't be touched until a job flow is complete, but afterwards, feel free to axe it. Both the `intermediate` and `dependencies` directories are purged automatically after four days to avoid your incurring extra S3 charges without your noticing. You can toggle how many days these directories remain on S3 with the `--intermediate-lifetime` command-line parameter.
+It's possible you'll want to click on Terminate soon after starting the job flow to avoid incurring any charges---and that's fine, but you may also want to delete Rail-RNA's detritus on S3 using the [console](https://console.aws.amazon.com/s3/home). This includes the directories `s3://this-is-the-bucket-name-you-make-up/human_example.dependencies` and `s3://this-is-the-bucket-name-you-make-up/human_example.logs`. When Rail-RNA launches a job on Elastic MapReduce, it copies itself to S3 so the version of Rail you use in the cloud is precisely the version you use on your computer. This copy is stored in the directory that ends with `dependencies`. The directory that ends with `logs` is used by Elastic MapReduce to record stats on your job flow. This is what you view in the Elastic MapReduce web interface. Another directory---`s3://this-is-the-bucket-name-you-make-up/human_example.intermediate`---will appear on S3 if you run the job flow from end to end. This directory stores intermediate data from one step that's streamed into some other step of the Rail-RNA pipeline. It shouldn't be touched until a job flow is complete, but afterwards, feel free to axe it. Both the `intermediate` and `dependencies` directories are purged automatically after four days to avoid your incurring extra S3 charges without your noticing. You can toggle how many days these directories remain on S3 with the `--intermediate-lifetime` command-line parameter.
 
 Here's a shot of the job flow in progress.
 
 ![EMR Steps in Progress](https://raw.githubusercontent.com/nellore/rail/master/assets/emrstepsinprogress.png "EMR Steps in Progress")
 
-If you decided to continue the job flow, and your steps don't look something like this, something's gone wrong. If you can't figure out what, complain in the [Gitter](https://gitter.im/nellore/rail).
+If you decided to continue the job flow, and your steps don't look something like this, something's gone wrong. Can't figure out what? Complain in the [Gitter](https://gitter.im/nellore/rail).
 
-When the job flow 
+When the job flow is complete---
+
+![EMR Steps Complete](https://raw.githubusercontent.com/nellore/rail/master/assets/emrstepsinprogress.png "EMR Steps Complete")
+
+---you can browse the outputs in the [console](https://console.aws.amazon.com/s3/home). You'll find them at `s3://this-is-the-bucket-name-you-make-up/human_example`. The AWS CLI can also be used to list the contents of a directory like so:
+```
+testcomputer:~ testuser$ aws s3 ls s3://this-is-the-bucket-name-you-make-up/human_example/
+                           PRE alignments/
+                           PRE coverage_bigwigs/
+                           PRE cross_sample_results/
+                           PRE introns_and_indels/
+```
+You can download all the results to your computer like so:
+```
+mkdir /home/testuser/human_example
+cd /home/testuser/human_example
+aws s3 cp s3://this-is-the-bucket-name-you-make-up/human_example/ ./ --recursive
+```
+. **Warning: transfers from S3 to non-EC2 computers [costs money](http://aws.amazon.com/s3/pricing/).**
+
+To divide the human example up into preprocess and align job flows, try the following commands.
+```
+rail-rna prep elastic -m https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest -o s3://this-is-the-bucket-name-you-make-up/human_example --core-instance-type c3.2xlarge --master-instance-type c3.2xlarge -c 1
+rail-rna align elastic -m https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest -a hg19 -o s3://this-is-the-bucket-name-you-make-up/human_example --core-instance-type c3.2xlarge --master-instance-type c3.2xlarge -c 1
+```
+
+You should now know enough figure out how to use Rail-RNA to align your RNA-seq data! Refer to the Outputs and Reference section below for further details on, respectively, changing output formats and command-line parameters.
