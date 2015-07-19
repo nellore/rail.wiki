@@ -320,7 +320,7 @@ to get its path.
           File "/usr/local/raildotbio/rail-rna/rna/steps/preprocess.py", line 557, in go
             ) % (line_numbers[i], sources[i])
         AssertionError: Length of read sequence does not match length of quality string at line 4 of file "/var/folders/rs/zytvc1753p9_bth4lrhbm7c80000gn/T/tmpQJHduB/bad.fastq".
-. So Rail recognized the bad record and failed. You can have Rail ignore bad records during preprocessing using the `--ignore-bad-records` command-line parameter:
+. So Rail noticed `@badrecord` was a bad record and failed. You can have Rail ignore bad records during preprocessing using the `--ignore-bad-records` command-line parameter:
 
         rail-rna go local -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/bad.manifest -o ./bad -f --ignore-bad-records
 . This job flow should succeed, and you'll end up with exactly one aligned read in the directory `/home/testuser/railtests/bad/alignments`. Ignoring bad records may be useful when you're analyzing hundreds of samples and, for example, one file is truncated, but you'd like to run Rail on all its available reads anyway. Sometimes, you can't anticipate the integrity of the data you're analyzing, but you don't want your job flow to fail because of a handful of bad records.
@@ -335,7 +335,7 @@ ipcluster start -n <k>
 ```
 rail-rna go parallel -x /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/BowtieIndex/genome /home/testuser/Downloads/Drosophila_melanogaster/UCSC/dm3/Sequence/Bowtie2Index/genome -m https://raw.githubusercontent.com/nellore/rail/master/ex/dm3_example.manifest -f
 ```
-What happens is pretty unimpressive: Rail runs on only your machine, as in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to **all** the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from that directory to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths on a cluster refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on a conventional computer cluster because `/tmp` tends to be a node-local temporary directory.
+What happens is pretty unimpressive: Rail runs like it does in local mode. The power of `parallel` mode lies in the different IPython cluster configurations you can set up on, say, your institutional computer cluster. There's just one caveat: in `parallel` mode, you *must* make sure the output directory (specified with `-o/--output`) and the log directory (specified with `--log`) are at paths accessible to **all** the nodes in your cluster running IPython engines. Rail-RNA aggregates intermediate data in the log directory between any two successive steps, and all nodes must be able to stream data from that directory to complete their assigned tasks. Moreover, outputs must go to the same place, and some paths on a cluster refer to different places on different nodes. For example, you probably shouldn't make a subdirectory of `/tmp` your output or log directory on a conventional computer cluster because `/tmp` tends to be a node-local temporary directory.
 
 ### Aligning in `elastic` mode: a human example
 
@@ -343,4 +343,19 @@ What happens is pretty unimpressive: Rail runs on only your machine, as in local
 
 You should have performed the steps under the section Setting up Rail-RNA for use with Amazon Elastic MapReduce above to complete this example.
 
-Surf to https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest
+Visit https://raw.githubusercontent.com/nellore/rail/master/ex/hg19_example.manifest in your browser. Listed are two single-end human samples with just 20,000 reads each. They were generated with expression profiles of two [GEUVADIS](http://www.geuvadis.org) lymphoblastoid cell line samples in a way we describe in our [paper](http://biorxiv.org/content/early/2015/05/07/019067), but because there are so few reads, you probably couldn't tell which GEUVADIS samples we used if you didn't have the sample labels in the manifest file.
+
+Let's use Elastic MapReduce to both preprocess and align these data. Since you'll be storing the results on Amazon's [Simple Storage Service](http://aws.amazon.com/s3/) (S3), you should first read up on [working with buckets](http://docs.aws.amazon.com/AmazonS3/latest/dev/UsingBucket.html). The short story is that on S3, a bucket is something like a directory in a filesystem, except
+
+1. Unless you specify otherwise, only your account can access it.
+2. It's globally unique: if someone else has taken a bucket name in any Amazon region, you can't have it.
+3. Underscores in bucket names are a bad idea when you use Elastic MapReduce. They cause weird problems. Don't ask why; just go with it.
+4. It's located in a specific Amazon region---that is, the bucket has a physical location in an Amazon data center, and that's where your files will go.
+
+You can create a bucket at the command line using the AWS CLI. Enter
+```
+aws s3 mb s3://this-is-the-bucket-name-you-make-up --region <a valid region>
+```
+. A list of valid regions is available [here](http://docs.aws.amazon.com/general/latest/gr/rande.html). Since you specified your default region in the AWS CLI, if you leave the `--region` part out above, the bucket will be created in your default region---typically `us-east-1`.
+
+But you don't *have* to create a bucket yourself before using Rail; if it doesn't already exist, Rail will automatically create the bucket you specify in your output directory path for you. We went through this exercise so you understand that the root of your output directory on S3 will always be a bucket in a data center. Note that you can use Amazon's [web interface](https://console.aws.amazon.com/s3/home) to manipulate buckets, too. 
